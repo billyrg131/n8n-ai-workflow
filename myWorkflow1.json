@@ -1,0 +1,233 @@
+{
+	"nodes": [
+		{
+			"parameters": {
+				"httpMethod": "POST",
+				"path": "e6d8b7de-d937-4e4d-adbd-414ee17c62bc",
+				"responseMode": "responseNode",
+				"options": {}
+			},
+			"type": "n8n-nodes-base.webhook",
+			"typeVersion": 2,
+			"position": [-80, 0],
+			"id": "131183a2-6fa6-4448-b82e-3e2360d3f7bb",
+			"name": "Webhook",
+			"webhookId": "e6d8b7de-d937-4e4d-adbd-414ee17c62bc"
+		},
+		{
+			"parameters": {
+				"url": "=https://api.weatherapi.com/v1/current.json?key=d1b25649c6f3455084770719252405&q={{ $('Webhook').item.json.body.City }}&aqi=yes",
+				"options": {}
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.2,
+			"position": [600, 0],
+			"id": "02fe689d-fbb6-439c-b53b-e37c26ec3afe",
+			"name": "HTTP Request"
+		},
+		{
+			"parameters": {
+				"jsCode": "const validateEmail = (email) => {\n  return String(email)\n    .toLowerCase()\n    .match(\n      /^(([^<>()[\\]\\\\.,;:\\s@\"]+(\\.[^<>()[\\]\\\\.,;:\\s@\"]+)*)|(\".+\"))@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\])|(([a-zA-Z\\-0-9]+\\.)+[a-zA-Z]{2,}))$/\n    );\n};\n\nconst email = $input.first().json.body.Email; // Assuming your email is in the 'email' field\nconst isValid = validateEmail(email);\n\nif (isValid) {\n  return { isValid: true, message: \"Email is valid\" };\n} else {\n  return { isValid: false, message: \"Email is invalid\" };\n}"
+			},
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [420, 0],
+			"id": "3aecdba0-cfb1-463c-aadd-d8c88d3bf547",
+			"name": "Code",
+			"alwaysOutputData": true
+		},
+		{
+			"parameters": {
+				"sendTo": "={{ $('Webhook').item.json.body.Email }}",
+				"subject": "Weather Report",
+				"emailType": "text",
+				"message": "=Hi {{ $('Webhook').item.json.body.Name }},\n\nThanks for submitting your details.\n\nHere's the current weather for {{$('Webhook').item.json.body.City }}:\n\n- Temperature: {{ $json.current.temp_c }}°C  \n- Condition: {{ $json.current.condition.text }}  \n- AQI: {{ $json.current.air_quality.pm2_5 }}\n\nStay safe and take care!\n\nThanks,  \nBillyRG131\n",
+				"options": {}
+			},
+			"type": "n8n-nodes-base.gmail",
+			"typeVersion": 2.1,
+			"position": [820, 0],
+			"id": "4655e228-b5b7-44c5-9c63-e31f95e502a1",
+			"name": "Gmail",
+			"webhookId": "38c5ec94-c662-4071-a9fa-f53f0aaf2f79",
+			"credentials": {
+				"gmailOAuth2": {
+					"id": "hq7fE43JyiWxdN91",
+					"name": "Gmail account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"documentId": {
+					"__rl": true,
+					"value": "1bh_vLI9JNV0O9eGHlWe0zAgclxfasXEPgJRgpeQvgSY",
+					"mode": "list",
+					"cachedResultName": "Contact Information (Responses)",
+					"cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bh_vLI9JNV0O9eGHlWe0zAgclxfasXEPgJRgpeQvgSY/edit?usp=drivesdk"
+				},
+				"sheetName": {
+					"__rl": true,
+					"value": 1051650072,
+					"mode": "list",
+					"cachedResultName": "Form responses 1",
+					"cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bh_vLI9JNV0O9eGHlWe0zAgclxfasXEPgJRgpeQvgSY/edit#gid=1051650072"
+				},
+				"options": {
+					"dataLocationOnSheet": {
+						"values": {
+							"rangeDefinition": "specifyRange",
+							"firstDataRow": 5
+						}
+					}
+				}
+			},
+			"type": "n8n-nodes-base.googleSheets",
+			"typeVersion": 4.6,
+			"position": [1040, 0],
+			"id": "77b92aef-9a51-4b17-b279-3d2749d55813",
+			"name": "Google Sheets",
+			"credentials": {
+				"googleSheetsOAuth2Api": {
+					"id": "uAaHrUiwqi3A3u9z",
+					"name": "Google Sheets account 2"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"tableId": "Users",
+				"fieldsUi": {
+					"fieldValues": [
+						{
+							"fieldId": "name",
+							"fieldValue": "=  {{ $('Webhook').item.json.body.Name }}"
+						},
+						{
+							"fieldId": "email",
+							"fieldValue": "= {{ $('Webhook').item.json.body.Email }}"
+						},
+						{
+							"fieldId": "city",
+							"fieldValue": "= {{ $('Webhook').item.json.body.City }}"
+						},
+						{
+							"fieldId": "temperature_celsius",
+							"fieldValue": "= {{ $('HTTP Request').item.json.current.temp_c }}"
+						},
+						{
+							"fieldId": "condition",
+							"fieldValue": "={{ $('HTTP Request').item.json.current.condition.text }}"
+						},
+						{
+							"fieldId": "aqi_value",
+							"fieldValue": "={{ $('HTTP Request').item.json.current.air_quality.pm2_5 }}"
+						},
+						{
+							"fieldId": "timestamp",
+							"fieldValue": "={{ $json.Timestamp }}"
+						}
+					]
+				}
+			},
+			"type": "n8n-nodes-base.supabase",
+			"typeVersion": 1,
+			"position": [1260, 0],
+			"id": "4165f4f5-b7d4-4274-adda-fb2d649b0273",
+			"name": "Supabase",
+			"credentials": {
+				"supabaseApi": {
+					"id": "snsVUMORp3GjAwD6",
+					"name": "Supabase account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"respondWith": "allIncomingItems",
+				"options": {}
+			},
+			"type": "n8n-nodes-base.respondToWebhook",
+			"typeVersion": 1.2,
+			"position": [140, 0],
+			"id": "e8277200-5012-4a46-99ab-66f974e42c53",
+			"name": "Respond to Webhook"
+		}
+	],
+	"connections": {
+		"Webhook": {
+			"main": [
+				[
+					{
+						"node": "Respond to Webhook",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"HTTP Request": {
+			"main": [
+				[
+					{
+						"node": "Gmail",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Code": {
+			"main": [
+				[
+					{
+						"node": "HTTP Request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Gmail": {
+			"main": [
+				[
+					{
+						"node": "Google Sheets",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Google Sheets": {
+			"main": [
+				[
+					{
+						"node": "Supabase",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Supabase": {
+			"main": [[]]
+		},
+		"Respond to Webhook": {
+			"main": [
+				[
+					{
+						"node": "Code",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"meta": {
+		"templateCredsSetupCompleted": true,
+		"instanceId": "76c1fb0bd87cbb6bc4ed0f061a8c0962b3b105deac3ead0da206afc475853d83"
+	}
+}

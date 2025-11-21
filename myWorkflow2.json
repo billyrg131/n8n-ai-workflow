@@ -1,0 +1,119 @@
+{
+	"nodes": [
+		{
+			"parameters": {
+				"options": {}
+			},
+			"type": "@n8n/n8n-nodes-langchain.agent",
+			"typeVersion": 1.9,
+			"position": [640, 260],
+			"id": "de6a01f9-095f-40ae-8a4d-b53b523816a8",
+			"name": "AI Agent"
+		},
+		{
+			"parameters": {
+				"model": "google/gemini-2.0-flash-001",
+				"options": {}
+			},
+			"type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+			"typeVersion": 1,
+			"position": [600, 420],
+			"id": "88a2e7e6-1878-4633-8ea2-441d0e861e8d",
+			"name": "OpenRouter Chat Model",
+			"credentials": {
+				"openRouterApi": {
+					"id": "vEIFCsJCvKdeyzdj",
+					"name": "OpenRouter account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"options": {}
+			},
+			"type": "@n8n/n8n-nodes-langchain.chatTrigger",
+			"typeVersion": 1.1,
+			"position": [400, 260],
+			"id": "e5c62341-88d9-4ed6-a693-2a6af638c685",
+			"name": "When chat message received",
+			"webhookId": "e42cf34b-6540-49cb-9e2a-dff83fa5b40e"
+		},
+		{
+			"parameters": {
+				"operation": "get",
+				"messageId": "1970b76c84aef58a"
+			},
+			"type": "n8n-nodes-base.gmailTool",
+			"typeVersion": 2.1,
+			"position": [880, 440],
+			"id": "34f75f5d-d5e5-4117-96a9-7f3e1b7fd41b",
+			"name": "Gmail1",
+			"webhookId": "7903f2e3-512d-4713-a101-3c064069380e",
+			"credentials": {
+				"gmailOAuth2": {
+					"id": "hq7fE43JyiWxdN91",
+					"name": "Gmail account"
+				}
+			}
+		},
+		{
+			"parameters": {},
+			"type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+			"typeVersion": 1.3,
+			"position": [740, 480],
+			"id": "6a2f00af-5769-4e43-b592-a30037bfc36f",
+			"name": "Simple Memory"
+		}
+	],
+	"connections": {
+		"OpenRouter Chat Model": {
+			"ai_languageModel": [
+				[
+					{
+						"node": "AI Agent",
+						"type": "ai_languageModel",
+						"index": 0
+					}
+				]
+			]
+		},
+		"When chat message received": {
+			"main": [
+				[
+					{
+						"node": "AI Agent",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Gmail1": {
+			"ai_tool": [
+				[
+					{
+						"node": "AI Agent",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Simple Memory": {
+			"ai_memory": [
+				[
+					{
+						"node": "AI Agent",
+						"type": "ai_memory",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"meta": {
+		"templateCredsSetupCompleted": true,
+		"instanceId": "76c1fb0bd87cbb6bc4ed0f061a8c0962b3b105deac3ead0da206afc475853d83"
+	}
+}
